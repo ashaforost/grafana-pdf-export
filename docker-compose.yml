@@ -1,0 +1,27 @@
+volumes:
+    grafana_data: {}
+
+services:
+  grafana:
+    build: ./docker
+    user: "472"
+    # depends_on:
+    #   - prometheus
+    ports:
+      - 3000:3000
+    volumes:
+      - grafana_data:/var/lib/grafana/
+      - ./grafana/provisioning/:/etc/grafana/provisioning/
+      #- ./grafana/grafana.ini:/etc/grafana/grafana.ini
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: foobar
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_RENDERING_SERVER_URL: http://renderer:8081/render
+      GF_RENDERING_CALLBACK_URL: http://grafana:3000/
+      GF_PLUGIN_DASHBOARDREPORTER_BROWSER_PATH: /usr/bin/chromium-browser
+      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: "mahendrapaipuri-dashboardreporter-app"
+      GF_INSTALL_PLUGINS: https://github.com/mahendrapaipuri/grafana-dashboard-reporter-app/releases/download/v1.10.1/mahendrapaipuri-dashboardreporter-app-1.10.1.zip;mahendrapaipuri-dashboardreporter-app
+    restart: always
+  renderer:
+    image: grafana/grafana-image-renderer:latest
+
